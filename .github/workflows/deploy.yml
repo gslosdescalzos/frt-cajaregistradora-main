@@ -35,7 +35,8 @@ jobs:
           VITE_API_URL: ${{ vars.API_URL }}
       - name: Avisar si falta API_URL
         if: ${{ vars.API_URL == '' }}
-        run: echo "::warning::Falta la variable API_URL: la web intentará conectar con http://localhost:8080"
+        run: |
+          echo "::warning::Falta la variable API_URL, la web intentará conectar con http://localhost:8080"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
