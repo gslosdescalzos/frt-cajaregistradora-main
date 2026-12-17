@@ -215,6 +215,24 @@ textarea:focus-visible {
   border-color: var(--line-strong);
   color: var(--teal-dark);
 }
+.btn-danger {
+  background: var(--material);
+  color: #fff;
+}
+.btn-danger-outline {
+  background: #fff;
+  border-color: var(--material);
+  color: var(--material);
+}
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--material-bg);
+}
+.danger-zone {
+  border: 1px solid var(--material-bg);
+}
+.danger-zone h2 {
+  color: var(--material);
+}
 .btn-link {
   height: auto;
   padding: 0;

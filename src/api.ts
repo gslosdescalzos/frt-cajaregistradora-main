@@ -117,6 +117,7 @@ export const api = {
     request<{ event: CashEvent }>('PATCH', `/api/events/${id}`, b),
   closeEvent: (id: number, b: { counted_cash: string; notes: string }) =>
     request<{ event: CashEvent }>('POST', `/api/events/${id}/close`, b),
+  deleteEvent: (id: number, confirmName: string) => request<void>('DELETE', `/api/events/${id}`, { confirm_name: confirmName }),
   reopenEvent: (id: number) => request<{ event: CashEvent }>('POST', `/api/events/${id}/reopen`),
 
   movements: (eventId: number) => request<{ movements: Movement[] }>('GET', `/api/events/${eventId}/movements`),

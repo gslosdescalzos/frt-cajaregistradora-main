@@ -97,7 +97,17 @@ export function App() {
           version={version}
         />
       ) : route === 'ajustes' ? (
-        <Ajustes user={user} event={event} onEventUpdated={updated} />
+        <Ajustes
+          user={user}
+          event={event}
+          onEventUpdated={updated}
+          onEventDeleted={() => {
+            setEvent(null)
+            setEventId(null)
+            setVersion((v) => v + 1)
+            go('cajas')
+          }}
+        />
       ) : route === 'movimientos' ? (
         <Movimientos event={event!} version={version} onChanged={updated} />
       ) : route === 'cierre' ? (

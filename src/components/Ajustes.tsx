@@ -1,9 +1,15 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { type AdminUser, type CashEvent, type User, API_URL, api } from '../api'
 import { formatValues, parseValues, toInput } from '../money'
+import { Icon } from './Icon'
 import { MenuEditor } from './MenuEditor'
 
-export function Ajustes(props: { user: User; event: CashEvent | null; onEventUpdated: (ev: CashEvent) => void }) {
+export function Ajustes(props: {
+  user: User
+  event: CashEvent | null
+  onEventUpdated: (ev: CashEvent) => void
+  onEventDeleted: () => void
+}) {
   return (
     <div className="stack settings-grid">
       {props.event && (
@@ -12,6 +18,7 @@ export function Ajustes(props: { user: User; event: CashEvent | null; onEventUpd
         </div>
       )}
       {props.event && <EventSettings event={props.event} onUpdated={props.onEventUpdated} />}
+      {props.event && props.user.is_admin && <DeleteEvent event={props.event} onDeleted={props.onEventDeleted} />}
       <MyPassword />
       {props.user.is_admin && <Users me={props.user} />}
       <p className="muted small center wide">Servidor: {API_URL}</p>
@@ -95,6 +102,60 @@ function EventSettings({ event, onUpdated }: { event: CashEvent; onUpdated: (ev:
       <button className="btn btn-primary" disabled={f.busy}>
         Guardar
       </button>
+    </form>
+  )
+}
+
+function DeleteEvent({ event, onDeleted }: { event: CashEvent; onDeleted: () => void }) {
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('')
+  const f = useForm()
+  const s = event.summary
+  const count = s.tickets.count + s.materials.count + s.payments.count
+  const matches = name.trim().toLowerCase() === event.name.trim().toLowerCase()
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!matches) return
+    await f.run(async () => {
+      await api.deleteEvent(event.id, name)
+      onDeleted()
+      return 'Evento borrado'
+    })
+  }
+
+  if (!open) {
+    return (
+      <section className="card danger-zone">
+        <h2>Borrar este evento</h2>
+        <p className="muted small">Se borran la caja, sus {count} movimientos y su carta. No se puede deshacer.</p>
+        <button type="button" className="btn btn-danger-outline" onClick={() => setOpen(true)}>
+          <Icon name="x" size={18} /> Borrar evento…
+        </button>
+      </section>
+    )
+  }
+
+  return (
+    <form className="card form danger-zone" onSubmit={submit}>
+      <h2>Borrar «{event.name}»</h2>
+      <p className="small">
+        Se borrarán para siempre {count} {count === 1 ? 'movimiento' : 'movimientos'}, la carta y el cierre de este evento.
+        Si quieres conservar las cuentas, descarga antes el CSV en Cuentas.
+      </p>
+      <label className="field">
+        <span>Escribe el nombre del evento para confirmar</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={event.name} autoComplete="off" autoFocus />
+      </label>
+      {f.view}
+      <div className="row-buttons">
+        <button type="button" className="btn btn-outline" onClick={() => { setOpen(false); setName('') }}>
+          Cancelar
+        </button>
+        <button className="btn btn-danger" disabled={!matches || f.busy}>
+          Borrar para siempre
+        </button>
+      </div>
     </form>
   )
 }
